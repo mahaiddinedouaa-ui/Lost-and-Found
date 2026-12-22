@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lost &amp; Found | Blida 1</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- شعار جامعة البليدة 1 الثابت في الخلفية أثناء التمرير -->
+  <div class="university-watermark" aria-hidden="true"></div>
+
+  <!-- الشريط العلوي -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <img src="logo-blida1.png" alt="شعار جامعة البليدة 1" class="nav-logo" onerror="this.style.display='none'" />
+      </div>
+      <a href="#report-section" class="btn btn-primary">+ أضف بلاغاً الآن</a>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- قسم الخريطة التفاعلية الخاصة بجامعة البليدة 1 فقط -->
+    <section class="card map-section" aria-labelledby="map-title">
+      <div class="section-header">
+        <div>
+          <h2 id="map-title">خريطة الحرم الجامعي</h2>
+          <p class="hint">اضغط على أي مكان داخل الجامعة لتحديد موقع الغرض، أو اضغط على العلامات لرؤية التفاصيل.</p>
+        </div>
+        <div class="map-legend">
+          <span class="legend-item"><i class="dot dot-lost"></i> غرض ضائع</span>
+          <span class="legend-item"><i class="dot dot-found"></i> غرض موجود</span>
+        </div>
+      </div>
+
+      <div id="campus-map"></div>
+      <div id="selected-coords-bar" class="coords-bar">
+        الموقع المحدد للبلاغ الجديد: <strong id="coords-display">لم يتم التحديد بعد (اضغط على الخريطة)</strong>
+      </div>
+    </section>
+
+    <!-- شبكة تجمع نموذج الإبلاغ + قائمة البلاغات -->
+    <div class="main-grid">
+
+      <!-- نموذج إضافة بلاغ جديد -->
+      <section id="report-section" class="card form-section" aria-labelledby="form-title">
+        <h2 id="form-title">نشر بلاغ جديد</h2>
+        <p class="hint">املأ المعلومات البسيطة التالية ليتمكن صاحب الغرض من الوصول إليك بسرعة.</p>
+
+        <form id="report-form">
+          <!-- نوع البلاغ -->
+          <div class="form-group">
+            <label>نوع البلاغ *</label>
+            <div class="type-selector">
+              <label class="type-option">
+                <input type="radio" name="reportType" value="LOST" checked />
+                <span class="type-box lost-box">ضاع مني غرض</span>
+              </label>
+              <label class="type-option">
+                <input type="radio" name="reportType" value="FOUND" />
+                <span class="type-box found-box">وجدت غرضاً</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- اسم الغرض -->
+          <div class="form-group">
+            <label for="item-title">ما هو الغرض؟ *</label>
+            <input type="text" id="item-title" placeholder="مثال: بطاقة طالب، مفاتيح، هاتف سامسونغ، محفظة..." required />
+          </div>
+
+          <!-- التصنيف -->
+          <div class="form-group">
+            <label for="item-category">التصنيف *</label>
+            <select id="item-category" required>
+              <option value="وثائق وبطاقات">وثائق وبطاقات جامعية</option>
+              <option value="هواتف وإلكترونيات">هواتف وإلكترونيات</option>
+              <option value="مفاتيح">مفاتيح</option>
+              <option value="حقائب ومحافظ">حقائب ومحافظ</option>
+              <option value="أدوات دراسة وكتب">أدوات دراسة وكتب</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+
+          <!-- المنطقة داخل الجامعة -->
+          <div class="form-group">
+            <label for="campus-zone">المكان التقريبي في الجامعة *</label>
+            <select id="campus-zone" required>
+              <optgroup label="الكليات والمعاهد">
+                <option value="كلية العلوم (الإعلام الآلي / الرياضيات)">كلية العلوم (الإعلام الآلي / الرياضيات)</option>
+                <option value="كلية التكنولوجيا">كلية التكنولوجيا</option>
+                <option value="كلية الطب">كلية الطب</option>
+                <option value="كلية الطب البيطري (Sciences Vétérinaires)">كلية الطب البيطري (Sciences Vétérinaires)</option>
+                <option value="معهد / كلية العلوم الفلاحية (Agronomie)">معهد / كلية العلوم الفلاحية (Agronomie)</option>
+                <option value="كلية علوم الطبيعة والحياة">كلية علوم الطبيعة والحياة</option>
+                <option value="معهد الهندسة المعمارية والتعمير (Architecture et Urbanisme)">معهد الهندسة المعمارية والتعمير (Architecture et Urbanisme)</option>
+                <option value="معهد الطيران والدراسات الفضائية (Aéronautique)">معهد الطيران والدراسات الفضائية (Aéronautique)</option>
+              </optgroup>
+
+              <optgroup label="المرافق والمداخل">
+                <option value="المصلّى">المصلّى</option>
+                <option value="المكتبة المركزية">المكتبة المركزية</option>
+                <option value="المطعم الجامعي">المطعم الجامعي</option>
+                <option value="المدرجات / الساحة الرئيسية">المدرجات / الساحة الرئيسية</option>
+                <option value="المدخل 1 للجامعة (Entrée 1)">المدخل 1 للجامعة (Entrée 1)</option>
+                <option value="المدخل 2 للجامعة (Entrée 2)">المدخل 2 للجامعة (Entrée 2)</option>
+                <option value="المدخل 3 للجامعة (Entrée 3)">المدخل 3 للجامعة (Entrée 3)</option>
+                <option value="موقف الحافلات">موقف الحافلات</option>
+              </optgroup>
+
+              <optgroup label="الإقامات الجامعية">
+                <option value="الإقامة الجامعية 2 (ذكور)">الإقامة الجامعية 2 (ذكور)</option>
+                <option value="الإقامة الجامعية 3 (ذكور)">الإقامة الجامعية 3 (ذكور)</option>
+                <option value="الإقامة الجامعية 4 (إناث)">الإقامة الجامعية 4 (إناث)</option>
+              </optgroup>
+
+              <optgroup label="الأجنحة (Pavillons 1 - 27)">
+                <option value="الجناح 1 (Pavillon 1)">الجناح 1 (Pavillon 1)</option>
+                <option value="الجناح 2 (Pavillon 2)">الجناح 2 (Pavillon 2)</option>
+                <option value="الجناح 3 (Pavillon 3)">الجناح 3 (Pavillon 3)</option>
+                <option value="الجناح 4 (Pavillon 4)">الجناح 4 (Pavillon 4)</option>
+                <option value="الجناح 5 (Pavillon 5)">الجناح 5 (Pavillon 5)</option>
+                <option value="الجناح 6 (Pavillon 6)">الجناح 6 (Pavillon 6)</option>
+                <option value="الجناح 7 (Pavillon 7)">الجناح 7 (Pavillon 7)</option>
+                <option value="الجناح 8 (Pavillon 8)">الجناح 8 (Pavillon 8)</option>
+                <option value="الجناح 9 (Pavillon 9)">الجناح 9 (Pavillon 9)</option>
+                <option value="الجناح 10 (Pavillon 10)">الجناح 10 (Pavillon 10)</option>
+                <option value="الجناح 11 (Pavillon 11)">الجناح 11 (Pavillon 11)</option>
+                <option value="الجناح 12 (Pavillon 12)">الجناح 12 (Pavillon 12)</option>
+                <option value="الجناح 13 (Pavillon 13)">الجناح 13 (Pavillon 13)</option>
+                <option value="الجناح 14 (Pavillon 14)">الجناح 14 (Pavillon 14)</option>
+                <option value="الجناح 15 (Pavillon 15)">الجناح 15 (Pavillon 15)</option>
+                <option value="الجناح 16 (Pavillon 16)">الجناح 16 (Pavillon 16)</option>
+                <option value="الجناح 17 (Pavillon 17)">الجناح 17 (Pavillon 17)</option>
+                <option value="الجناح 18 (Pavillon 18)">الجناح 18 (Pavillon 18)</option>
+                <option value="الجناح 19 (Pavillon 19)">الجناح 19 (Pavillon 19)</option>
+                <option value="الجناح 20 (Pavillon 20)">الجناح 20 (Pavillon 20)</option>
+                <option value="الجناح 21 (Pavillon 21)">الجناح 21 (Pavillon 21)</option>
+                <option value="الجناح 22 (Pavillon 22)">الجناح 22 (Pavillon 22)</option>
+                <option value="الجناح 23 (Pavillon 23)">الجناح 23 (Pavillon 23)</option>
+                <option value="الجناح 24 (Pavillon 24)">الجناح 24 (Pavillon 24)</option>
+                <option value="الجناح 25 (Pavillon 25)">الجناح 25 (Pavillon 25)</option>
+                <option value="الجناح 26 (Pavillon 26)">الجناح 26 (Pavillon 26)</option>
+                <option value="الجناح 27 (Pavillon 27)">الجناح 27 (Pavillon 27)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- صورة الغرض: كاميرا مباشرة أو من المعرض -->
+          <div class="form-group">
+            <label>صورة الغرض (اختياري لكنها تسهل التعرف عليه)</label>
+            <div class="photo-buttons">
+              <label for="camera-input" class="btn btn-outline">
+                التقاط صورة بالكاميرا
+                <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
+              </label>
+              <label for="gallery-input" class="btn btn-outline">
+                اختيار من المعرض
+                <input type="file" id="gallery-input" accept="image/*" hidden />
+              </label>
+            </div>
+            <div id="image-preview-wrapper" class="preview-wrapper hidden">
+              <img id="image-preview" src="" alt="معاينة الصورة" />
+              <button type="button" id="remove-image-btn" class="btn-remove-img">حذف الصورة</button>
+            </div>
+          </div>
+
+          <!-- وصف مختصر -->
+          <div class="form-group">
+            <label for="item-desc">تفاصيل إضافية</label>
+            <textarea id="item-desc" rows="2" placeholder="اللون، العلامة المميزة، أو الوقت التقريبي..."></textarea>
+          </div>
+
+          <!-- وسيلة التواصل -->
+          <div class="form-group">
+            <label for="contact-info">وسيلة التواصل معك *</label>
+            <input type="text" id="contact-info" placeholder="رقم الهاتف (05/06/07...) أو حساب إنستغرام / فيسبوك" required />
+          </div>
+
+          <input type="hidden" id="lat-input" />
+          <input type="hidden" id="lng-input" />
+
+          <button type="submit" class="btn btn-primary btn-full">نشر البلاغ على الخريطة والقائمة</button>
+        </form>
+      </section>
+
+      <!-- قائمة البلاغات الحالية -->
+      <section class="reports-section" aria-labelledby="reports-title">
+        <div class="card filter-bar">
+          <div class="filter-top">
+            <h2 id="reports-title">البلاغات المنشورة (<span id="reports-count">0</span>)</h2>
+            <div class="filter-tabs">
+              <button type="button" class="tab-btn active" data-filter="ALL">الكل</button>
+              <button type="button" class="tab-btn" data-filter="LOST">ضائعة</button>
+              <button type="button" class="tab-btn" data-filter="FOUND">موجودة</button>
+            </div>
+          </div>
+          <input type="search" id="search-input" placeholder="ابحث باسم الغرض أو المكان (مثال: بطاقة، جناح 5، مصلّى، مفاتيح)..." />
+        </div>
+
+        <div id="reports-list" class="reports-grid"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>منصة مفقودات وموجودات الطلبة</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
